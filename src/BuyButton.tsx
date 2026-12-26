@@ -1,0 +1,186 @@
+import { useState } from 'react';
+import {
+  Alert, KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, View,
+} from 'react-native';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
+import { Bouncy } from './motion';
+import { COLORS } from './theme';
+
+const API = process.env.EXPO_PUBLIC_CHECKOUT_API_URL;
+
+type Order = { designId: string; name: string; font: string };
+
+function isCheckoutSession(value: unknown): value is { id: string; url: string } {
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    'id' in value &&
+    typeof value.id === 'string' &&
+    'url' in value &&
+    typeof value.url === 'string'
+  );
+}
+
+function isPaymentStatus(value: unknown): value is { paid: boolean } {
+  return !!value && typeof value === 'object' && 'paid' in value && typeof value.paid === 'boolean';
+}
+
+export function BuyButton({
+  order,
+  onNameConfirmed,
+}: {
+  order: Order;
+  onNameConfirmed: (name: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [confirmVisible, setConfirmVisible] = useState(false);
+  const [nameDraft, setNameDraft] = useState(order.name);
+
+  const buy = async (confirmedName: string) => {
+    if (!API) {
+      setConfirmVisible(false);
+      Alert.alert('Checkout unavailable', 'Set EXPO_PUBLIC_CHECKOUT_API_URL and restart the app.');
+      return;
+    }
+
+    const name = confirmedName.trim();
+    onNameConfirmed(name);
+    setConfirmVisible(false);
+    setBusy(true);
+    try {
+      const returnTo = Linking.createURL('paid');
+      const response = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...order, name, returnTo }),
+      });
+      if (!response.ok) throw new Error('Could not start checkout.');
+
+      const session: unknown = await response.json();
+      if (!isCheckoutSession(session)) throw new Error('The checkout server returned an invalid session.');
+
+      await WebBrowser.openAuthSessionAsync(session.url, returnTo);
+
+      const verification = await fetch(`${API}?id=${encodeURIComponent(session.id)}`);
+      if (!verification.ok) throw new Error('Could not verify the payment.');
+      const payment: unknown = await verification.json();
+      if (!isPaymentStatus(payment)) throw new Error('The checkout server returned an invalid payment status.');
+
+      if (payment.paid) {
+        Alert.alert('Thank you!', 'Your order is in.');
+      } else {
+        Alert.alert('Payment not completed', 'Your order has not been charged. You can try again when ready.');
+      }
+    } catch (error) {
+      console.error('Checkout failed:', error);
+      Alert.alert('Something went wrong', 'Please check your connection and try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Bouncy
+        disabled={busy}
+        onPress={() => {
+          setNameDraft(order.name);
+          setConfirmVisible(true);
+        }}
+        style={[styles.buy, busy && styles.disabled]}
+      >
+        <Text style={styles.buyText}>{busy ? 'Please wait…' : 'Buy now · £18.00'}</Text>
+      </Bouncy>
+
+      <Modal
+        visible={confirmVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setConfirmVisible(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.backdrop}
+        >
+          <View style={styles.dialog} accessibilityViewIsModal>
+            <Text style={styles.title}>What name would you like on the tumbler?</Text>
+            <Text style={styles.message}>We want to get it right. You can change it below.</Text>
+            <TextInput
+              accessibilityLabel="Name to print on the tumbler"
+              autoCapitalize="words"
+              autoCorrect={false}
+              autoFocus
+              maxLength={16}
+              onChangeText={setNameDraft}
+              placeholder="Enter a name"
+              placeholderTextColor={COLORS.muted}
+              returnKeyType="done"
+              style={styles.input}
+              value={nameDraft}
+            />
+            <View style={styles.actions}>
+              <Bouncy onPress={() => setConfirmVisible(false)} style={styles.cancel}>
+                <Text style={styles.cancelText}>Not now</Text>
+              </Bouncy>
+              <Bouncy
+                disabled={!nameDraft.trim()}
+                onPress={() => buy(nameDraft)}
+                style={[styles.continue, !nameDraft.trim() && styles.disabled]}
+              >
+                <Text style={styles.continueText}>Continue to checkout</Text>
+              </Bouncy>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  buy: {
+    backgroundColor: COLORS.green,
+    borderRadius: 30,
+    padding: 15,
+    alignItems: 'center',
+  },
+  buyText: { color: COLORS.cream, fontSize: 16, fontWeight: '600' },
+  disabled: { opacity: 0.5 },
+  backdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 24,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+  },
+  dialog: {
+    padding: 22,
+    borderRadius: 20,
+    backgroundColor: COLORS.cream,
+    gap: 12,
+  },
+  title: { color: COLORS.ink, fontSize: 20, fontWeight: '600', textAlign: 'center' },
+  message: { color: COLORS.muted, fontSize: 15, textAlign: 'center' },
+  input: {
+    borderWidth: 1,
+    borderColor: COLORS.sand,
+    borderRadius: 10,
+    padding: 12,
+    fontSize: 18,
+    color: COLORS.ink,
+    backgroundColor: '#FFF',
+  },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
+  cancel: { paddingVertical: 12, paddingHorizontal: 14, justifyContent: 'center' },
+  cancelText: { color: COLORS.green, fontWeight: '600' },
+  continue: {
+    flex: 1,
+    backgroundColor: COLORS.green,
+    borderRadius: 24,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  continueText: { color: COLORS.cream, fontSize: 14, fontWeight: '600', textAlign: 'center' },
+});
