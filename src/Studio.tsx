@@ -11,6 +11,7 @@ import { COLORS, SERIF } from './theme';
 import { useSpin } from './useSpin';
 import { Bouncy, success } from './motion';
 import { SavedDesign } from './saved';
+import { BuyButton } from './BuyButton';
 
 // "Original" matches the lettering of each design; the others are the customer's choice.
 const CHOICES = [
@@ -86,6 +87,7 @@ export function Studio({ active, onBack, load, saved, canSave, onSave, onShowSav
     : alreadySaved
       ? '♥  Saved to My designs'
       : savedName ? `♡  Save ${savedName}’s tumbler` : '♡  Save this design';
+
 
 
   const { width, height } = useWindowDimensions();
@@ -213,8 +215,13 @@ export function Studio({ active, onBack, load, saved, canSave, onSave, onShowSav
       ) : (
         <Text style={styles.hint}>This design has no editable name.</Text>
       )}
+      <BuyButton
+        order={{ designId: design.id, name: name.trim(), font: choice }}
+        onNameConfirmed={setName}
+      />
     </ScrollView>
     <View style={styles.bar}>
+
       <View style={styles.fill}>
       <Bouncy
         disabled={needsName || alreadySaved || !canSave}
