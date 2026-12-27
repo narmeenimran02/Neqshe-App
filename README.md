@@ -18,6 +18,7 @@ Checkout uses Stripe's hosted Checkout page. The app sends the selected design t
 the Next.js API in `server/`; the Stripe secret key stays on that server. Before
 opening Checkout, the app asks the customer to confirm the tumbler name and
 saves the confirmed name to the Stripe Checkout session and payment intent metadata.
+After the server verifies payment, the app shows an animated order confirmation.
 
 1. In `server/`, run `npm install`, copy `.env.example` to `.env.local`, and set
    `STRIPE_SECRET_KEY` to a Stripe test key. Set `SITE_URL` to your computer's

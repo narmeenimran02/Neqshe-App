@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import {
-  Alert, KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, View,
+  Alert, Animated, KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
-import { Bouncy } from './motion';
-import { COLORS } from './theme';
+import { Bouncy, success } from './motion';
+import { COLORS, SERIF } from './theme';
 
 const API = process.env.EXPO_PUBLIC_CHECKOUT_API_URL;
 
@@ -36,6 +36,10 @@ export function BuyButton({
   const [busy, setBusy] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [nameDraft, setNameDraft] = useState(order.name);
+  const [successVisible, setSuccessVisible] = useState(false);
+  const [successName, setSuccessName] = useState('');
+  const [successScale] = useState(() => new Animated.Value(0.72));
+  const [successOpacity] = useState(() => new Animated.Value(0));
 
   const buy = async (confirmedName: string) => {
     if (!API) {
@@ -68,7 +72,9 @@ export function BuyButton({
       if (!isPaymentStatus(payment)) throw new Error('The checkout server returned an invalid payment status.');
 
       if (payment.paid) {
-        Alert.alert('Thank you!', 'Your order is in.');
+        setSuccessName(name);
+        setSuccessVisible(true);
+        success();
       } else {
         Alert.alert('Payment not completed', 'Your order has not been charged. You can try again when ready.');
       }
@@ -134,6 +140,54 @@ export function BuyButton({
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      <Modal
+        visible={successVisible}
+        transparent
+        animationType="fade"
+        onShow={() => {
+          successScale.setValue(0.72);
+          successOpacity.setValue(0);
+          Animated.parallel([
+            Animated.spring(successScale, {
+              toValue: 1,
+              speed: 16,
+              bounciness: 12,
+              useNativeDriver: true,
+            }),
+            Animated.timing(successOpacity, {
+              toValue: 1,
+              duration: 180,
+              useNativeDriver: true,
+            }),
+          ]).start();
+        }}
+        onRequestClose={() => setSuccessVisible(false)}
+      >
+        <View style={styles.backdrop}>
+          <Animated.View
+            accessibilityViewIsModal
+            style={[
+              styles.successDialog,
+              {
+                opacity: successOpacity,
+                transform: [{ scale: successScale }],
+              },
+            ]}
+          >
+            <View style={styles.successBadge}>
+              <Text style={styles.successIcon}>✓</Text>
+            </View>
+            <Text accessibilityRole="header" style={styles.successTitle}>Congratulations!</Text>
+            <Text style={styles.successMessage}>
+              Your personalised tumbler for {successName} is confirmed. Thanks for your order!
+            </Text>
+            <Bouncy onPress={() => setSuccessVisible(false)} style={styles.successAction}>
+              <Text style={styles.successActionText}>Back to my design</Text>
+            </Bouncy>
+          </Animated.View>
+        </View>
+      </Modal>
     </>
   );
 }
@@ -183,4 +237,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   continueText: { color: COLORS.cream, fontSize: 14, fontWeight: '600', textAlign: 'center' },
+  successDialog: {
+    alignItems: 'center',
+    padding: 24,
+    borderRadius: 22,
+    backgroundColor: COLORS.cream,
+    gap: 14,
+  },
+  successBadge: {
+    width: 64,
+    height: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 32,
+    backgroundColor: COLORS.green,
+  },
+  successIcon: { color: COLORS.cream, fontSize: 36, fontWeight: '700' },
+  successTitle: { color: COLORS.ink, fontFamily: SERIF, fontSize: 32, textAlign: 'center' },
+  successMessage: { color: COLORS.muted, fontSize: 16, lineHeight: 23, textAlign: 'center' },
+  successAction: {
+    marginTop: 4,
+    borderRadius: 24,
+    paddingVertical: 13,
+    paddingHorizontal: 20,
+    backgroundColor: COLORS.green,
+    alignItems: 'center',
+  },
+  successActionText: { color: COLORS.cream, fontSize: 15, fontWeight: '600' },
 });
