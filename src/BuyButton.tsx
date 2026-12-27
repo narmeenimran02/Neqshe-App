@@ -35,7 +35,7 @@ export function BuyButton({
 }) {
   const [busy, setBusy] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
-  const [nameDraft, setNameDraft] = useState(order.name);
+  const [nameDraft, setNameDraft] = useState('');
   const [successVisible, setSuccessVisible] = useState(false);
   const [successName, setSuccessName] = useState('');
   const [successScale] = useState(() => new Animated.Value(0.72));
@@ -91,7 +91,7 @@ export function BuyButton({
       <Bouncy
         disabled={busy}
         onPress={() => {
-          setNameDraft(order.name);
+          setNameDraft('');
           setConfirmVisible(true);
         }}
         style={[styles.buy, busy && styles.disabled]}
