@@ -6,10 +6,11 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Bouncy, success } from './motion';
 import { COLORS, SERIF } from './theme';
+import { PRODUCT_CONFIG, ProductType } from './products';
 
 const API = process.env.EXPO_PUBLIC_CHECKOUT_API_URL;
 
-type Order = { designId: string; name: string; font: string };
+type Order = { designId: string; name: string; font: string; product: ProductType };
 
 function isCheckoutSession(value: unknown): value is { id: string; url: string } {
   return (
@@ -33,6 +34,7 @@ export function BuyButton({
   order: Order;
   onNameConfirmed: (name: string) => void;
 }) {
+  const product = PRODUCT_CONFIG[order.product];
   const [busy, setBusy] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
@@ -96,7 +98,7 @@ export function BuyButton({
         }}
         style={[styles.buy, busy && styles.disabled]}
       >
-        <Text style={styles.buyText}>{busy ? 'Please wait…' : 'Buy now · £18.00'}</Text>
+        <Text style={styles.buyText}>{busy ? 'Please wait…' : `Buy now · ${product.priceLabel}`}</Text>
       </Bouncy>
 
       <Modal
@@ -113,7 +115,7 @@ export function BuyButton({
             <Text style={styles.title}>Enter your name for checkout</Text>
             <Text style={styles.message}>Add the name for your order and continue to checkout.</Text>
             <TextInput
-              accessibilityLabel="Name to print on the tumbler"
+              accessibilityLabel={`Name for the ${product.label}`}
               autoCapitalize="words"
               autoCorrect={false}
               autoFocus
@@ -180,7 +182,7 @@ export function BuyButton({
             </View>
             <Text accessibilityRole="header" style={styles.successTitle}>Congratulations!</Text>
             <Text style={styles.successMessage}>
-              Your personalised tumbler for {successName} is confirmed. Thanks for your order!
+              Your personalised {product.label} for {successName} is confirmed. Thanks for your order!
             </Text>
             <Bouncy onPress={() => setSuccessVisible(false)} style={styles.successAction}>
               <Text style={styles.successActionText}>Back to my design</Text>

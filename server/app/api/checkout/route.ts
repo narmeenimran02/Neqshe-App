@@ -1,32 +1,29 @@
 import Stripe from 'stripe';
 
-const DESIGN_IDS = new Set([
-  'sarah-flowers',
-  'pauline',
-  'aliyah',
-  'adam-orange',
-  'adam-cream',
-  'sarah-banner',
-  'doctor',
-  'khirred',
-  'billy',
-  'atiya',
-  'nurse',
-  'create',
-  'alice-kindness',
-  'alice-positive',
-  'rebecca',
-  'nichelle',
-  'margaret',
-  'christine',
-  'carrie',
+const TUMBLER_DESIGN_IDS = new Set([
+  'beautiful-soul',
   'great-things',
   'not-perfect',
   'teaching',
   'stronger-storm',
   'luke',
-  'beautiful-soul',
+  'christine',
+  'carrie',
+  'alice-kindness',
+  'alice-positive',
+  'rebecca',
+  'nichelle',
+  'margaret',
+  'khirred',
+  'pauline',
+  'adam-01',
+  'billy',
 ]);
+const BOTTLE_DESIGN_IDS = new Set(['kids-profile-02']);
+const PRODUCTS = {
+  tumbler: { label: 'Personalised tumbler', unitAmount: 1800, designs: TUMBLER_DESIGN_IDS },
+  bottle: { label: 'Kids water bottle', unitAmount: 1500, designs: BOTTLE_DESIGN_IDS },
+} as const;
 const FONTS = new Set([
   'Original',
   'Script',
@@ -57,6 +54,10 @@ function isReturnUrl(value: unknown): value is string {
   }
 }
 
+function isProductType(value: unknown): value is keyof typeof PRODUCTS {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(PRODUCTS, value);
+}
+
 export async function POST(req: Request) {
   let body: unknown;
   try {
@@ -68,10 +69,11 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Invalid order' }, { status: 400 });
   }
 
-  const { designId, name, font, returnTo } = body as Record<string, unknown>;
+  const { designId, name, font, returnTo, product = 'tumbler' } = body as Record<string, unknown>;
   if (
+    !isProductType(product) ||
     typeof designId !== 'string' ||
-    !DESIGN_IDS.has(designId) ||
+    !PRODUCTS[product].designs.has(designId) ||
     typeof name !== 'string' ||
     name.length > 16 ||
     typeof font !== 'string' ||
@@ -90,16 +92,17 @@ export async function POST(req: Request) {
   const back = new URL('/api/checkout/return', site);
   back.searchParams.set('to', returnTo);
 
-  const order = { designId, name: name.trim(), font };
+  const selectedProduct = PRODUCTS[product];
+  const order = { designId, name: name.trim(), font, product };
   const session = await getStripe().checkout.sessions.create({
     mode: 'payment',
     line_items: [{
       quantity: 1,
       price_data: {
         currency: 'gbp',
-        unit_amount: 1800,
+        unit_amount: selectedProduct.unitAmount,
         product_data: {
-          name: 'Personalised tumbler',
+          name: selectedProduct.label,
           description: `Design: ${designId}, Name: ${order.name || 'none'}, Font: ${font}`,
         },
       },

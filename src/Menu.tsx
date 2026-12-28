@@ -4,16 +4,17 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bouncy, Enter } from './motion';
 import { COLORS, SERIF } from './theme';
+import { ProductType } from './products';
 
-const PRODUCTS = [
-  { name: 'Tumbler', note: 'Make it yours', ready: true },
-  { name: 'Mug', note: 'Coming soon', ready: false },
-  { name: 'Bottle', note: 'Coming soon', ready: false },
+const PRODUCTS: { type: ProductType | null; name: string; note: string }[] = [
+  { type: 'tumbler', name: 'Tumbler', note: 'Make it yours' },
+  { type: null, name: 'Mug', note: 'Coming soon' },
+  { type: 'bottle', name: 'Bottle', note: 'Make it yours' },
 ];
 
-type Props = { onTumbler: () => void; onReplay: () => void };
+type Props = { onSelectProduct: (product: ProductType) => void; onReplay: () => void };
 
-export function Menu({ onTumbler, onReplay }: Props) {
+export function Menu({ onSelectProduct, onReplay }: Props) {
   const [open, setOpen] = useState(false);
   return (
     <SafeAreaView style={styles.screen}>
@@ -43,13 +44,13 @@ export function Menu({ onTumbler, onReplay }: Props) {
       {PRODUCTS.map((p, i) => (
         <Enter key={p.name} dy={28} delay={i * 90}>
         <Bouncy
-          disabled={!p.ready}
-          onPress={onTumbler}
-          accessibilityState={{ disabled: !p.ready }}
-          style={[styles.card, p.ready ? styles.cardReady : styles.cardSoon]}
+          disabled={!p.type}
+          onPress={() => p.type && onSelectProduct(p.type)}
+          accessibilityState={{ disabled: !p.type }}
+          style={[styles.card, p.type ? styles.cardReady : styles.cardSoon]}
         >
-          <Text style={[styles.name, p.ready && styles.light]}>{p.name}</Text>
-          <Text style={[styles.note, p.ready && styles.light]}>{p.ready ? `${p.note}  →` : p.note}</Text>
+          <Text style={[styles.name, p.type && styles.light]}>{p.name}</Text>
+          <Text style={[styles.note, p.type && styles.light]}>{p.type ? `${p.note}  →` : p.note}</Text>
         </Bouncy>
         </Enter>
       ))}

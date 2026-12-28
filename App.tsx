@@ -11,6 +11,7 @@ import { Splash } from './src/Onboarding';
 import { SavedDesign, useSavedDesigns } from './src/saved';
 import { Studio } from './src/Studio';
 import { COLORS, THEME_FONTS } from './src/theme';
+import { ProductType } from './src/products';
 
 // The number is how deep the screen is, which decides the direction it slides in from.
 const DEPTH = { splash: 0, menu: 1, studio: 2, saved: 3 };
@@ -19,6 +20,7 @@ const SEEN_INTRO = 'neqshe.seen-intro';
 
 export default function App() {
   const [{ screen, dx }, setNav] = useState<{ screen: Screen; dx: number }>({ screen: 'splash', dx: 0 });
+  const [studioProduct, setStudioProduct] = useState<ProductType>('tumbler');
   // Once opened, the studio stays loaded so the customer's choices are not lost.
   const [studioOpened, setStudioOpened] = useState(false);
   const [savedFrom, setSavedFrom] = useState<'menu' | 'studio'>('menu');
@@ -64,7 +66,10 @@ export default function App() {
           {screen === 'splash' && <Splash onStart={() => go('menu')} />}
           {screen === 'menu' && (
             <Menu
-              onTumbler={() => go('studio')}
+              onSelectProduct={(product) => {
+                setStudioProduct(product);
+                go('studio');
+              }}
               onReplay={() => go('splash')}
             />
           )}
@@ -73,11 +78,15 @@ export default function App() {
               items={saved.items}
               onBack={() => go(savedFrom)}
               onOpen={(item) => {
+                setStudioProduct('tumbler');
                 setLoad({ item, at: Date.now() });
                 go('studio');
               }}
               onRemove={saved.remove}
-              onCreate={() => go('studio')}
+              onCreate={() => {
+                setStudioProduct('tumbler');
+                go('studio');
+              }}
             />
           )}
         </Enter>
@@ -87,8 +96,10 @@ export default function App() {
           <SafeAreaView style={styles.safe}>
             <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
               <Studio
+                key={studioProduct}
                 active={screen === 'studio'}
                 onBack={() => go('menu')}
+                product={studioProduct}
               />
             </KeyboardAvoidingView>
             {screen === 'studio' && <StatusBar style="dark" />}

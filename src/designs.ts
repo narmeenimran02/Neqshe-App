@@ -44,3 +44,7 @@ export const DESIGNS: Design[] = [
   { id: 'adam-01', title: 'Life is a beautiful ride', art: require('../assets/designs/adam-01.jpg') },
   { id: 'billy', title: 'Drive life', art: require('../assets/designs/billy.jpg') },
 ];
+
+export const BOTTLE_DESIGNS: Design[] = [
+  { id: 'kids-profile-02', title: 'Powerfully', art: require('../assets/designs/kids-profile-02.jpg') },
+];
