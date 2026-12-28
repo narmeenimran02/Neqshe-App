@@ -1,97 +1,39 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Animated, Image, KeyboardAvoidingView, Share, PanResponder, Platform, Pressable, ScrollView,
-  StyleSheet, Text, TextInput, useWindowDimensions, View,
+  Animated, Image, PanResponder, ScrollView,
+  StyleSheet, Text, useWindowDimensions, View,
 } from 'react-native';
-import { useFonts } from 'expo-font';
-import { Skia, useFont, useImage } from '@shopify/react-native-skia';
-import { DESIGNS, NAME_FONTS, FontKey } from './designs';
-import { BOTTLE_HEIGHT, BOTTLE_WIDTH, RADIUS, makeLabel } from './drawBottle';
+import { Skia, useImage } from '@shopify/react-native-skia';
+import { DESIGNS } from './designs';
+import { BOTTLE_HEIGHT, PREVIEW_WIDTH, RADIUS, makeLabel } from './drawBottle';
 import { COLORS, SERIF } from './theme';
 import { useSpin } from './useSpin';
-import { Bouncy, success } from './motion';
-import { SavedDesign } from './saved';
+import { Bouncy } from './motion';
 import { BuyButton } from './BuyButton';
 import { Tumbler } from './Tumbler';
-
-// "Original" matches the lettering of each design; the others are the customer's choice.
-const CHOICES = [
-  'Original', 'Script', 'Modern', 'Classic', 'Handwritten',
-  'Elegant', 'Dainty', 'Retro', 'Tall', 'Royal', 'Chunky',
-] as const;
-const angleFor = (x: number) => (x - 0.5) * 2 * Math.PI;
 
 type Props = {
   active: boolean;
   onBack: () => void;
-  /** A saved design to open; `at` changes each time one is picked. */
-  load: { item: SavedDesign; at: number } | null;
-  saved: SavedDesign[];
-  canSave: boolean;
-  onSave: (design: { designId: string; name: string; choice: string }) => void;
-  onShowSaved: () => void;
 };
 
-export function Studio({ active, onBack, load, saved, canSave, onSave, onShowSaved }: Props) {
+export function Studio({ active, onBack }: Props) {
   const [design, setDesign] = useState(DESIGNS[0]);
-  const [choice, setChoice] = useState<(typeof CHOICES)[number]>('Original');
-  const [name, setName] = useState('');
-  // Keeps turning; pauses while the customer drags or types.
+  // Keeps turning; pauses while the customer drags.
   const { angle, setAngle, hold } = useSpin(active);
-
-  // Fonts for the print (Skia) and for the buttons (React Native).
-  const skiaFonts: Record<FontKey, ReturnType<typeof useFont>> = {
-    Script: useFont(NAME_FONTS.Script, 100),
-    Modern: useFont(NAME_FONTS.Modern, 100),
-    Classic: useFont(NAME_FONTS.Classic, 100),
-    Handwritten: useFont(NAME_FONTS.Handwritten, 100),
-    Flowing: useFont(NAME_FONTS.Flowing, 100),
-    Chunky: useFont(NAME_FONTS.Chunky, 100),
-    Slab: useFont(NAME_FONTS.Slab, 100),
-    Light: useFont(NAME_FONTS.Light, 100),
-    Elegant: useFont(NAME_FONTS.Elegant, 100),
-    Dainty: useFont(NAME_FONTS.Dainty, 100),
-    Retro: useFont(NAME_FONTS.Retro, 100),
-    Tall: useFont(NAME_FONTS.Tall, 100),
-    Royal: useFont(NAME_FONTS.Royal, 100),
-  };
-  const [buttonFontsReady] = useFonts(NAME_FONTS);
-  const slot = design.name;
-  const font = skiaFonts[choice === 'Original' ? (slot?.font ?? 'Modern') : choice];
   const art = useImage(design.art);
-  const printed = name.trim() || slot?.sample || '';
-
-  // Open a saved design when one is picked from "My designs".
-  useEffect(() => {
-    if (!load) return;
-    const d = DESIGNS.find((x) => x.id === load.item.designId) ?? DESIGNS[0];
-    setDesign(d);
-    setName(load.item.name);
-    setChoice(CHOICES.find((c) => c === load.item.choice) ?? 'Original');
-    setAngle(d.name ? angleFor(d.name.x) : 0);
-    hold(2000);
-  }, [load, setAngle, hold]);
 
   // The tumbler gives a small bounce when its design or lettering changes.
   const pop = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     pop.setValue(0.93);
     Animated.spring(pop, { toValue: 1, speed: 14, bounciness: 12, useNativeDriver: true }).start();
-  }, [design, choice, pop]);
-
-  const savedName = slot ? name.trim() : '';
-  const alreadySaved = saved.some((s) => s.designId === design.id && s.name === savedName && s.choice === choice);
-  const needsName = !!slot && !savedName;
-  const saveText = needsName
-    ? 'Type a name to save'
-    : alreadySaved
-      ? '♥  Saved to My designs'
-      : savedName ? `♡  Save ${savedName}’s tumbler` : '♡  Save this design';
+  }, [design, pop]);
 
 
 
   const { width, height } = useWindowDimensions();
-  const scale = Math.min((width - 40) / BOTTLE_WIDTH, (height * 0.52) / BOTTLE_HEIGHT);
+  const scale = Math.min((width - 40) / PREVIEW_WIDTH, (height * 0.56) / BOTTLE_HEIGHT);
 
   const angleRef = useRef(angle);
   angleRef.current = angle;
@@ -113,14 +55,12 @@ export function Studio({ active, onBack, load, saved, canSave, onSave, onShowSav
   ).current;
 
   const label = useMemo(
-    () => (art && font ? makeLabel(Skia, art, slot, printed, font) : null),
-    [art, slot, printed, font],
+    () => (art ? makeLabel(Skia, art) : null),
+    [art],
   );
 
   // Release each print once it has been replaced.
   useEffect(() => () => label?.dispose(), [label]);
-
-  const missing = slot && font ? font.getGlyphIDs(slot.capitals ? printed.toUpperCase() : printed).includes(0) : false;
 
   return (
     <View style={styles.fill}>
@@ -129,17 +69,14 @@ export function Studio({ active, onBack, load, saved, canSave, onSave, onShowSav
         <Bouncy onPress={onBack} style={styles.back}>
           <Text style={styles.backText}>← Products</Text>
         </Bouncy>
-        <Bouncy onPress={onShowSaved} style={styles.back}>
-          <Text style={styles.backText}>♥ My designs{saved.length ? ` (${saved.length})` : ''}</Text>
-        </Bouncy>
       </View>
-      <Text style={styles.title}>Make it yours</Text>
+      <Text style={styles.title}>Choose a design</Text>
 
       <Animated.View
         {...drag.panHandlers}
         accessible
         accessibilityLabel={`Tumbler preview, ${design.title} design. Drag sideways to turn.`}
-        style={{ width: BOTTLE_WIDTH * scale, height: BOTTLE_HEIGHT * scale, alignSelf: 'center', transform: [{ scale: pop }] }}
+        style={{ width: PREVIEW_WIDTH * scale, height: BOTTLE_HEIGHT * scale, alignSelf: 'center', transform: [{ scale: pop }] }}
       >
         <Tumbler label={label} angle={angle} height={BOTTLE_HEIGHT * scale} />
       </Animated.View>
@@ -164,66 +101,11 @@ export function Studio({ active, onBack, load, saved, canSave, onSave, onShowSav
         ))}
       </ScrollView>
 
-      {slot ? (
-        <>
-          <Text style={styles.heading}>Your name</Text>
-          <TextInput
-            value={name}
-            placeholder={slot.sample}
-            placeholderTextColor="#999"
-            onChangeText={(t) => {
-              setName(t);
-              hold(1500);
-              setAngle(angleFor(slot.x));
-            }}
-            returnKeyType="done"
-            maxLength={16}
-            autoCorrect={false}
-            style={styles.input}
-          />
-          {missing && <Text style={styles.warning}>This font cannot print one of those characters.</Text>}
-
-          <Text style={styles.heading}>Font</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.fonts}>
-            {CHOICES.map((f) => (
-              <Bouncy
-                key={f}
-                onPress={() => {
-                  setChoice(f);
-                  hold(2000);
-                  setAngle(angleFor(slot.x));
-                }}
-                accessibilityState={{ selected: f === choice }}
-                style={[styles.chip, f === choice && styles.selected]}
-              >
-                <Text style={[styles.fontSample, buttonFontsReady && f !== 'Original' && { fontFamily: f }]}>{f}</Text>
-              </Bouncy>
-            ))}
-          </ScrollView>
-        </>
-      ) : (
-        <Text style={styles.hint}>This design has no editable name.</Text>
-      )}
       <BuyButton
-        order={{ designId: design.id, name: name.trim(), font: choice }}
-        onNameConfirmed={setName}
+        order={{ designId: design.id, name: '', font: 'Original' }}
+        onNameConfirmed={() => {}}
       />
     </ScrollView>
-    <View style={styles.bar}>
-
-      <View style={styles.fill}>
-      <Bouncy
-        disabled={needsName || alreadySaved || !canSave}
-        onPress={() => {
-          onSave({ designId: design.id, name: savedName, choice });
-          success();
-        }}
-        style={[styles.save, needsName && styles.saveOff]}
-      >
-        <Text numberOfLines={1} style={[styles.saveText, needsName && styles.saveTextOff]}>{saveText}</Text>
-      </Bouncy>
-      </View>
-    </View>
     </View>
   );
 }

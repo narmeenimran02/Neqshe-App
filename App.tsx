@@ -7,13 +7,13 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Menu } from './src/Menu';
 import { Enter } from './src/motion';
 import { MyDesigns } from './src/MyDesigns';
-import { Showcase, Splash } from './src/Onboarding';
+import { Splash } from './src/Onboarding';
 import { SavedDesign, useSavedDesigns } from './src/saved';
 import { Studio } from './src/Studio';
 import { COLORS, THEME_FONTS } from './src/theme';
 
 // The number is how deep the screen is, which decides the direction it slides in from.
-const DEPTH = { splash: 0, showcase: 1, menu: 2, studio: 3, saved: 4 };
+const DEPTH = { splash: 0, menu: 1, studio: 2, saved: 3 };
 type Screen = keyof typeof DEPTH;
 const SEEN_INTRO = 'neqshe.seen-intro';
 
@@ -61,13 +61,10 @@ export default function App() {
     <SafeAreaProvider style={styles.safe}>
       {screen !== 'studio' && (
         <Enter key={screen} dx={dx} style={styles.safe}>
-          {screen === 'splash' && <Splash onStart={() => go('showcase')} />}
-          {screen === 'showcase' && <Showcase onDone={() => go('menu')} />}
+          {screen === 'splash' && <Splash onStart={() => go('menu')} />}
           {screen === 'menu' && (
             <Menu
-              savedCount={saved.items.length}
               onTumbler={() => go('studio')}
-              onSaved={() => showSaved('menu')}
               onReplay={() => go('splash')}
             />
           )}
@@ -92,11 +89,6 @@ export default function App() {
               <Studio
                 active={screen === 'studio'}
                 onBack={() => go('menu')}
-                load={load}
-                saved={saved.items}
-                canSave={saved.ready}
-                onSave={saved.save}
-                onShowSaved={() => showSaved('studio')}
               />
             </KeyboardAvoidingView>
             {screen === 'studio' && <StatusBar style="dark" />}

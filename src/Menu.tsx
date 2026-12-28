@@ -11,9 +11,9 @@ const PRODUCTS = [
   { name: 'Bottle', note: 'Coming soon', ready: false },
 ];
 
-type Props = { savedCount: number; onTumbler: () => void; onSaved: () => void; onReplay: () => void };
+type Props = { onTumbler: () => void; onReplay: () => void };
 
-export function Menu({ savedCount, onTumbler, onSaved, onReplay }: Props) {
+export function Menu({ onTumbler, onReplay }: Props) {
   const [open, setOpen] = useState(false);
   return (
     <SafeAreaView style={styles.screen}>
@@ -53,11 +53,6 @@ export function Menu({ savedCount, onTumbler, onSaved, onReplay }: Props) {
         </Bouncy>
         </Enter>
       ))}
-      <Enter dy={28} delay={270}>
-        <Bouncy onPress={onSaved} style={styles.saved}>
-          <Text style={styles.savedText}>♥  My designs{savedCount ? ` (${savedCount})` : ''}</Text>
-        </Bouncy>
-      </Enter>
     </SafeAreaView>
   );
 }

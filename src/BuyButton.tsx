@@ -110,8 +110,8 @@ export function BuyButton({
           style={styles.backdrop}
         >
           <View style={styles.dialog} accessibilityViewIsModal>
-            <Text style={styles.title}>What name would you like on the tumbler?</Text>
-            <Text style={styles.message}>We want to get it right. You can change it below.</Text>
+            <Text style={styles.title}>Enter your name for checkout</Text>
+            <Text style={styles.message}>Add the name for your order and continue to checkout.</Text>
             <TextInput
               accessibilityLabel="Name to print on the tumbler"
               autoCapitalize="words"
