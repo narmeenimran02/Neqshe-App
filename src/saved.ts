@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { DESIGNS } from './designs';
 
 export type SavedDesign = { id: string; designId: string; name: string; choice: string; savedAt: number };
 
@@ -31,5 +32,8 @@ export function useSavedDesigns() {
   }, []);
   const remove = useCallback((id: string) => setItems((list) => list.filter((i) => i.id !== id)), []);
 
-  return { items, ready, save, remove };
+  // Saves of designs no longer on sale are hidden, but stay stored on the phone.
+  const shown = items.filter((i) => DESIGNS.some((d) => d.id === i.designId));
+
+  return { items: shown, ready, save, remove };
 }

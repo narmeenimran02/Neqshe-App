@@ -1,21 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Image, PanResponder, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Skia, useFont, useImage } from '@shopify/react-native-skia';
 import { DESIGNS, NAME_FONTS } from './designs';
 import { makeLabel } from './drawBottle';
 import { Bouncy, tap } from './motion';
-import { COLORS, SERIF, SERIF_ITALIC } from './theme';
+import { COLORS, SERIF_ITALIC } from './theme';
 import { Tumbler } from './Tumbler';
 import { useSpin } from './useSpin';
 
 // Change the designs and quotes shown in the introduction here.
 const SLIDES = [
-  { design: 'sarah-flowers', quote: 'Little things that feel like home.' },
+  { design: 'alice-kindness', quote: 'Little things that feel like home.' },
   { design: 'pauline', quote: 'A gentle reminder, with every sip.' },
-  { design: 'aliyah', quote: 'Their name. Their favourite cup.' },
-  { design: 'sarah-banner', quote: 'Made by hand, made to be treasured.' },
+  { design: 'margaret', quote: 'Their name. Their favourite cup.' },
+  { design: 'alice-positive', quote: 'Made by hand, made to be treasured.' },
 ];
 const SPLASH_MS = 3000;
 const SLIDE_MS = 3500;
@@ -35,16 +35,19 @@ export function Splash({ onStart }: { onStart: () => void }) {
   }, [intro, button]);
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: COLORS.green }]}>
-      <StatusBar style="light" />
+    <SafeAreaView style={[styles.screen, { backgroundColor: COLORS.cream }]}>
+      <StatusBar style="dark" />
       <Animated.View style={[styles.middle, { opacity: intro }]}>
-        <Text style={styles.brand}>NeqShe</Text>
-        <View style={styles.rule} />
-        <Text style={styles.tagline}>YOUR IDEA, YOUR PRODUCT</Text>
+        <Image
+          source={require('../assets/app-logo.png')}
+          style={styles.logo}
+          resizeMode="contain"
+          accessibilityLabel="NeqShe"
+        />
       </Animated.View>
       <Animated.View style={{ opacity: button }}>
-        <Bouncy disabled={!ready} onPress={onStart} style={[styles.button, { backgroundColor: COLORS.cream }]}>
-          <Text style={[styles.buttonText, { color: COLORS.green }]}>Get started</Text>
+        <Bouncy disabled={!ready} onPress={onStart} style={[styles.button, { backgroundColor: COLORS.green }]}>
+          <Text style={[styles.buttonText, { color: COLORS.cream }]}>Get started</Text>
         </Bouncy>
       </Animated.View>
     </SafeAreaView>
@@ -141,9 +144,7 @@ export function Showcase({ onDone }: { onDone: () => void }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.cream, padding: 24 },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  brand: { fontFamily: SERIF, fontSize: 72, color: COLORS.cream },
-  rule: { width: 56, height: 1, backgroundColor: COLORS.cream, opacity: 0.5, marginVertical: 16 },
-  tagline: { color: COLORS.cream, fontSize: 12, letterSpacing: 4, opacity: 0.85 },
+  logo: { width: '80%', height: 120 },
   button: { backgroundColor: COLORS.green, borderRadius: 30, paddingVertical: 17, alignItems: 'center' },
   buttonText: { color: COLORS.cream, fontSize: 16, fontWeight: '600' },
   skip: { alignSelf: 'flex-end', padding: 10 },

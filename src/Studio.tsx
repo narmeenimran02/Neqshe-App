@@ -4,14 +4,15 @@ import {
   StyleSheet, Text, TextInput, useWindowDimensions, View,
 } from 'react-native';
 import { useFonts } from 'expo-font';
-import { Canvas, Picture, Skia, useFont, useImage } from '@shopify/react-native-skia';
+import { Skia, useFont, useImage } from '@shopify/react-native-skia';
 import { DESIGNS, NAME_FONTS, FontKey } from './designs';
-import { BOTTLE_HEIGHT, BOTTLE_WIDTH, RADIUS, drawBottle, makeLabel } from './drawBottle';
+import { BOTTLE_HEIGHT, BOTTLE_WIDTH, RADIUS, makeLabel } from './drawBottle';
 import { COLORS, SERIF } from './theme';
 import { useSpin } from './useSpin';
 import { Bouncy, success } from './motion';
 import { SavedDesign } from './saved';
 import { BuyButton } from './BuyButton';
+import { Tumbler } from './Tumbler';
 
 // "Original" matches the lettering of each design; the others are the customer's choice.
 const CHOICES = [
@@ -58,7 +59,6 @@ export function Studio({ active, onBack, load, saved, canSave, onSave, onShowSav
   const slot = design.name;
   const font = skiaFonts[choice === 'Original' ? (slot?.font ?? 'Modern') : choice];
   const art = useImage(design.art);
-  const photo = useImage(require('../assets/tumbler.png'));
   const printed = name.trim() || slot?.sample || '';
 
   // Open a saved design when one is picked from "My designs".
@@ -91,7 +91,7 @@ export function Studio({ active, onBack, load, saved, canSave, onSave, onShowSav
 
 
   const { width, height } = useWindowDimensions();
-  const scale = Math.min((width - 40) / BOTTLE_WIDTH, (height * 0.48) / BOTTLE_HEIGHT);
+  const scale = Math.min((width - 40) / BOTTLE_WIDTH, (height * 0.52) / BOTTLE_HEIGHT);
 
   const angleRef = useRef(angle);
   angleRef.current = angle;
@@ -120,15 +120,6 @@ export function Studio({ active, onBack, load, saved, canSave, onSave, onShowSav
   // Release each print once it has been replaced.
   useEffect(() => () => label?.dispose(), [label]);
 
-  const picture = useMemo(() => {
-    if (!label || !photo) return null;
-    const recorder = Skia.PictureRecorder();
-    const canvas = recorder.beginRecording(Skia.XYWHRect(0, 0, BOTTLE_WIDTH * scale, BOTTLE_HEIGHT * scale));
-    canvas.scale(scale, scale);
-    drawBottle(Skia, canvas, photo, label, angle);
-    return recorder.finishRecordingAsPicture();
-  }, [photo, label, angle, scale]);
-
   const missing = slot && font ? font.getGlyphIDs(slot.capitals ? printed.toUpperCase() : printed).includes(0) : false;
 
   return (
@@ -150,9 +141,7 @@ export function Studio({ active, onBack, load, saved, canSave, onSave, onShowSav
         accessibilityLabel={`Tumbler preview, ${design.title} design. Drag sideways to turn.`}
         style={{ width: BOTTLE_WIDTH * scale, height: BOTTLE_HEIGHT * scale, alignSelf: 'center', transform: [{ scale: pop }] }}
       >
-        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-          {picture && <Picture picture={picture} />}
-        </Canvas>
+        <Tumbler label={label} angle={angle} height={BOTTLE_HEIGHT * scale} />
       </Animated.View>
       <Text style={styles.hint}>Drag to turn the tumbler</Text>
 

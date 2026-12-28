@@ -20,31 +20,40 @@ export type FontKey = keyof typeof NAME_FONTS;
 export type NameSlot = {
   sample: string; x: number; y: number; length: number; height: number;
   color: string; font: FontKey; sideways?: boolean; capitals?: boolean;
+  /** Extra room between letters, as a share of the font size. */
+  spacing?: number;
 };
 export type Design = { id: string; title: string; art: number; name?: NameSlot };
 
 export const DESIGNS: Design[] = [
-  { id: 'sarah-flowers', title: 'Pink flowers', art: require('../assets/designs/sarah-flowers.jpg'),
-    name: { sample: 'Sarah', x: 0.48, y: 0.5, length: 0.54, height: 0.18, color: '#000F80', font: 'Flowing', sideways: true } },
-  { id: 'pauline', title: 'Stronger', art: require('../assets/designs/pauline.jpg'),
-    name: { sample: 'Pauline', x: 0.305, y: 0.5, length: 0.6, height: 0.17, color: '#38504A', font: 'Flowing', sideways: true } },
-  { id: 'aliyah', title: 'Trees', art: require('../assets/designs/aliyah.jpg'),
-    name: { sample: 'Aliyah', x: 0.5, y: 0.45, length: 0.88, height: 0.2, color: '#111111', font: 'Chunky', capitals: true } },
-  { id: 'adam-orange', title: 'Ride, orange', art: require('../assets/designs/adam-orange.jpg'),
-    name: { sample: 'Adam', x: 0.225, y: 0.5, length: 0.68, height: 0.21, color: '#FFFFFF', font: 'Flowing', sideways: true } },
+  { id: 'alice-kindness', title: 'Kindness', art: require('../assets/designs/alice-kindness.jpg'),
+    name: { sample: 'Alice', x: 0.64, y: 0.485, length: 0.23, height: 0.13, color: '#F08ABE', font: 'Elegant' } },
+  { id: 'alice-positive', title: 'Positive mind', art: require('../assets/designs/alice-positive.jpg'),
+    name: { sample: 'Alice', x: 0.498, y: 0.786, length: 0.26, height: 0.085, color: '#580732', font: 'Light', capitals: true, spacing: 0.24 } },
   { id: 'adam-cream', title: 'Ride, cream', art: require('../assets/designs/adam-cream.jpg'),
     name: { sample: 'Adam', x: 0.93, y: 0.842, length: 0.26, height: 0.085, color: '#222222', font: 'Flowing', sideways: true } },
-  { id: 'sarah-banner', title: 'Good vibes', art: require('../assets/designs/sarah-banner.jpg'),
-    name: { sample: 'Sarah', x: 0.5, y: 0.856, length: 0.24, height: 0.045, color: '#FBE3DA', font: 'Light', capitals: true } },
-  { id: 'doctor', title: 'Doctor life', art: require('../assets/designs/doctor-morrel.jpg'),
-    name: { sample: 'Morrel', x: 0.737, y: 0.808, length: 0.4, height: 0.16, color: '#FFFFFF', font: 'Flowing' } },
-  { id: 'khirred', title: 'You are amazing', art: require('../assets/designs/khirred.jpg'),
-    name: { sample: 'Khirred', x: 0.157, y: 0.742, length: 0.14, height: 0.045, color: '#5A3A1A', font: 'Slab' } },
+  { id: 'rebecca', title: 'Be-you-tiful purple', art: require('../assets/designs/rebecca.jpg'),
+    name: { sample: 'Rebecca', x: 0.501, y: 0.712, length: 0.39, height: 0.078, color: '#9B4F9B', font: 'Light', capitals: true, spacing: 0.2 } },
+  { id: 'nichelle', title: 'Little sparkle', art: require('../assets/designs/nichelle.jpg'),
+    name: { sample: 'Nichelle', x: 0.17, y: 0.5, length: 0.66, height: 0.18, color: '#A87F2D', font: 'Flowing', sideways: true } },
   { id: 'billy', title: 'Drive life', art: require('../assets/designs/billy.jpg'),
     name: { sample: 'Billy', x: 0.828, y: 0.61, length: 0.058, height: 0.028, color: '#FFFFFF', font: 'Modern', capitals: true } },
-  { id: 'atiya', title: 'Be you tiful', art: require('../assets/designs/atiya.jpg'),
-    name: { sample: 'Atiya', x: 0.494, y: 0.966, length: 0.125, height: 0.042, color: '#FFFFFF', font: 'Classic', capitals: true } },
-  { id: 'nurse', title: 'Nurse life', art: require('../assets/designs/nurse.jpg') },
-  // Name is still part of the picture, so it cannot be edited yet.
+  { id: 'margaret', title: 'Geometric', art: require('../assets/designs/margaret.jpg'),
+    name: { sample: 'Margaret', x: 0.5, y: 0.255, length: 0.83, height: 0.16, color: '#34525E', font: 'Light', capitals: true, spacing: 0.22 } },
+  { id: 'christine', title: 'Blessed teacher', art: require('../assets/designs/christine.jpg'),
+    name: { sample: 'Christine', x: 0.81, y: 0.5, length: 0.65, height: 0.17, color: '#231F20', font: 'Flowing', sideways: true } },
+  // Name is part of the picture, so it is not editable.
   { id: 'create', title: 'Create', art: require('../assets/designs/create.jpg') },
+  { id: 'carrie', title: 'Be-you-tiful pink', art: require('../assets/designs/carrie.jpg'),
+    name: { sample: 'Carrie', x: 0.515, y: 0.955, length: 0.12, height: 0.058, color: '#FFFFFF', font: 'Flowing' } },
+  { id: 'great-things', title: 'Great things', art: require('../assets/designs/great-things.jpg') },
+  { id: 'khirred', title: 'You are amazing', art: require('../assets/designs/khirred.jpg'),
+    name: { sample: 'Khirred', x: 0.157, y: 0.742, length: 0.14, height: 0.045, color: '#5A3A1A', font: 'Slab' } },
+  { id: 'not-perfect', title: 'Unique', art: require('../assets/designs/not-perfect.jpg') },
+  { id: 'teaching', title: 'Teaching', art: require('../assets/designs/teaching.jpg') },
+  { id: 'pauline', title: 'Stronger', art: require('../assets/designs/pauline.jpg'),
+    name: { sample: 'Pauline', x: 0.305, y: 0.5, length: 0.6, height: 0.17, color: '#38504A', font: 'Flowing', sideways: true } },
+  { id: 'stronger-storm', title: 'Stronger than the storm', art: require('../assets/designs/stronger-storm.jpg') },
+  { id: 'luke', title: 'Football', art: require('../assets/designs/luke.jpg') },
+  { id: 'beautiful-soul', title: 'Beautiful soul', art: require('../assets/designs/beautiful-soul.jpg') },
 ];
