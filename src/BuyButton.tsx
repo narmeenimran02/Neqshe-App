@@ -6,7 +6,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Bouncy, success } from './motion';
 import { COLORS, SERIF } from './theme';
-import { PRODUCT_CONFIG, ProductType } from './products';
+import { PRODUCT_CONFIG, type ProductType } from './products';
 
 const API = process.env.EXPO_PUBLIC_CHECKOUT_API_URL;
 
@@ -34,7 +34,6 @@ export function BuyButton({
   order: Order;
   onNameConfirmed: (name: string) => void;
 }) {
-  const product = PRODUCT_CONFIG[order.product];
   const [busy, setBusy] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
@@ -98,7 +97,7 @@ export function BuyButton({
         }}
         style={[styles.buy, busy && styles.disabled]}
       >
-        <Text style={styles.buyText}>{busy ? 'Please wait…' : `Buy now · ${product.priceLabel}`}</Text>
+        <Text style={styles.buyText}>{busy ? 'Please wait…' : `Buy now · ${PRODUCT_CONFIG[order.product].priceLabel}`}</Text>
       </Bouncy>
 
       <Modal
@@ -115,7 +114,7 @@ export function BuyButton({
             <Text style={styles.title}>Enter your name for checkout</Text>
             <Text style={styles.message}>Add the name for your order and continue to checkout.</Text>
             <TextInput
-              accessibilityLabel={`Name for the ${product.label}`}
+              accessibilityLabel="Name for your order"
               autoCapitalize="words"
               autoCorrect={false}
               autoFocus
@@ -182,7 +181,7 @@ export function BuyButton({
             </View>
             <Text accessibilityRole="header" style={styles.successTitle}>Congratulations!</Text>
             <Text style={styles.successMessage}>
-              Your personalised {product.label} for {successName} is confirmed. Thanks for your order!
+              Your {PRODUCT_CONFIG[order.product].label} order for {successName} is confirmed. Thanks for your order!
             </Text>
             <Bouncy onPress={() => setSuccessVisible(false)} style={styles.successAction}>
               <Text style={styles.successActionText}>Back to my design</Text>

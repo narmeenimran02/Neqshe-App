@@ -11,18 +11,20 @@ import { Splash } from './src/Onboarding';
 import { SavedDesign, useSavedDesigns } from './src/saved';
 import { Studio } from './src/Studio';
 import { COLORS, THEME_FONTS } from './src/theme';
-import { ProductType } from './src/products';
+import { BottleCatalog, BottleStudio } from './src/SteelBottle';
+import type { BottleProduct } from './src/products';
 
 // The number is how deep the screen is, which decides the direction it slides in from.
-const DEPTH = { splash: 0, menu: 1, studio: 2, saved: 3 };
+const DEPTH = { splash: 0, menu: 1, bottleCatalog: 2, studio: 2, bottleStudio: 3, saved: 4 };
 type Screen = keyof typeof DEPTH;
 const SEEN_INTRO = 'neqshe.seen-intro';
 
 export default function App() {
   const [{ screen, dx }, setNav] = useState<{ screen: Screen; dx: number }>({ screen: 'splash', dx: 0 });
-  const [studioProduct, setStudioProduct] = useState<ProductType>('tumbler');
   // Once opened, the studio stays loaded so the customer's choices are not lost.
   const [studioOpened, setStudioOpened] = useState(false);
+  const [bottleStudioOpened, setBottleStudioOpened] = useState(false);
+  const [bottle, setBottle] = useState<BottleProduct>('steel-bottle');
   const [savedFrom, setSavedFrom] = useState<'menu' | 'studio'>('menu');
   const [load, setLoad] = useState<{ item: SavedDesign; at: number } | null>(null);
   const saved = useSavedDesigns();
@@ -40,6 +42,7 @@ export default function App() {
   const go = useCallback((next: Screen) => {
     if (next === 'menu') AsyncStorage.setItem(SEEN_INTRO, 'yes').catch(() => {});
     if (next === 'studio') setStudioOpened(true);
+    if (next === 'bottleStudio') setBottleStudioOpened(true);
     setNav((now) => ({ screen: next, dx: DEPTH[next] >= DEPTH[now.screen] ? 48 : -48 }));
   }, []);
   const showSaved = (from: 'menu' | 'studio') => {
@@ -49,9 +52,15 @@ export default function App() {
 
   // Android's back button goes back one screen.
   useEffect(() => {
-    if (screen !== 'studio' && screen !== 'saved') return;
+    if (screen !== 'studio' && screen !== 'bottleStudio' && screen !== 'bottleCatalog' && screen !== 'saved') return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      go(screen === 'saved' ? savedFrom : 'menu');
+      go(
+        screen === 'saved'
+          ? savedFrom
+          : screen === 'bottleStudio'
+            ? 'bottleCatalog'
+            : 'menu',
+      );
       return true;
     });
     return () => back.remove();
@@ -61,16 +70,23 @@ export default function App() {
 
   return (
     <SafeAreaProvider style={styles.safe}>
-      {screen !== 'studio' && (
+      {screen !== 'studio' && screen !== 'bottleStudio' && (
         <Enter key={screen} dx={dx} style={styles.safe}>
           {screen === 'splash' && <Splash onStart={() => go('menu')} />}
           {screen === 'menu' && (
             <Menu
-              onSelectProduct={(product) => {
-                setStudioProduct(product);
-                go('studio');
-              }}
+              onTumbler={() => go('studio')}
+              onBottles={() => go('bottleCatalog')}
               onReplay={() => go('splash')}
+            />
+          )}
+          {screen === 'bottleCatalog' && (
+            <BottleCatalog
+              onBack={() => go('menu')}
+              onSelect={(product) => {
+                setBottle(product);
+                go('bottleStudio');
+              }}
             />
           )}
           {screen === 'saved' && (
@@ -78,15 +94,11 @@ export default function App() {
               items={saved.items}
               onBack={() => go(savedFrom)}
               onOpen={(item) => {
-                setStudioProduct('tumbler');
                 setLoad({ item, at: Date.now() });
                 go('studio');
               }}
               onRemove={saved.remove}
-              onCreate={() => {
-                setStudioProduct('tumbler');
-                go('studio');
-              }}
+              onCreate={() => go('studio')}
             />
           )}
         </Enter>
@@ -96,13 +108,26 @@ export default function App() {
           <SafeAreaView style={styles.safe}>
             <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
               <Studio
-                key={studioProduct}
                 active={screen === 'studio'}
                 onBack={() => go('menu')}
-                product={studioProduct}
               />
             </KeyboardAvoidingView>
             {screen === 'studio' && <StatusBar style="dark" />}
+          </SafeAreaView>
+        </Enter>
+      )}
+      {bottleStudioOpened && (
+        <Enter show={screen === 'bottleStudio'} dx={dx} style={styles.safe}>
+          <SafeAreaView style={styles.safe}>
+            <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+              <BottleStudio
+                key={bottle}
+                active={screen === 'bottleStudio'}
+                bottle={bottle}
+                onBack={() => go('bottleCatalog')}
+              />
+            </KeyboardAvoidingView>
+            {screen === 'bottleStudio' && <StatusBar style="dark" />}
           </SafeAreaView>
         </Enter>
       )}

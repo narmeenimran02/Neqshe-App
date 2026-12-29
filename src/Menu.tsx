@@ -4,17 +4,16 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bouncy, Enter } from './motion';
 import { COLORS, SERIF } from './theme';
-import { ProductType } from './products';
 
-const PRODUCTS: { type: ProductType | null; name: string; note: string }[] = [
-  { type: 'tumbler', name: 'Tumbler', note: 'Make it yours' },
-  { type: null, name: 'Mug', note: 'Coming soon' },
-  { type: 'bottle', name: 'Bottle', note: 'Make it yours' },
+const PRODUCTS: { action: 'tumbler' | 'bottles' | null; name: string; note: string }[] = [
+  { action: 'tumbler', name: 'Tumbler', note: 'Make it yours' },
+  { action: 'bottles', name: 'Bottle', note: 'Choose a bottle' },
+  { action: null, name: 'Mug', note: 'Coming soon' },
 ];
 
-type Props = { onSelectProduct: (product: ProductType) => void; onReplay: () => void };
+type Props = { onTumbler: () => void; onBottles: () => void; onReplay: () => void };
 
-export function Menu({ onSelectProduct, onReplay }: Props) {
+export function Menu({ onTumbler, onBottles, onReplay }: Props) {
   const [open, setOpen] = useState(false);
   return (
     <SafeAreaView style={styles.screen}>
@@ -44,20 +43,22 @@ export function Menu({ onSelectProduct, onReplay }: Props) {
       {PRODUCTS.map((p, i) => (
         <Enter key={p.name} dy={28} delay={i * 90}>
         <Bouncy
-          disabled={!p.type}
-          onPress={() => p.type && onSelectProduct(p.type)}
-          accessibilityState={{ disabled: !p.type }}
-          style={[styles.card, p.type ? styles.cardReady : styles.cardSoon]}
+          disabled={!p.action}
+          onPress={() => {
+            if (p.action === 'tumbler') onTumbler();
+            if (p.action === 'bottles') onBottles();
+          }}
+          accessibilityState={{ disabled: !p.action }}
+          style={[styles.card, p.action ? styles.cardReady : styles.cardSoon]}
         >
-          <Text style={[styles.name, p.type && styles.light]}>{p.name}</Text>
-          <Text style={[styles.note, p.type && styles.light]}>{p.type ? `${p.note}  →` : p.note}</Text>
+          <Text style={[styles.name, p.action && styles.light]}>{p.name}</Text>
+          <Text style={[styles.note, p.action && styles.light]}>{p.action ? `${p.note}  →` : p.note}</Text>
         </Bouncy>
         </Enter>
       ))}
     </SafeAreaView>
   );
 }
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.cream, padding: 24, gap: 14 },
   burger: { width: 44, height: 44, justifyContent: 'center', gap: 6 },

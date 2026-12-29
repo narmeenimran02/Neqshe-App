@@ -1,5 +1,5 @@
 {
-  "name": "neqshe-app",
+  "name": "NeqShe",
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
@@ -34,3 +34,10 @@
   },
   "private": true
 }
+
+
+
+
+
+
+

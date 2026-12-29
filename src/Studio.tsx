@@ -4,30 +4,21 @@ import {
   StyleSheet, Text, useWindowDimensions, View,
 } from 'react-native';
 import { Skia, useImage } from '@shopify/react-native-skia';
-import { BOTTLE_DESIGNS, DESIGNS } from './designs';
+import { DESIGNS } from './designs';
 import { BOTTLE_HEIGHT, PREVIEW_WIDTH, RADIUS, makeLabel } from './drawBottle';
-import { BottlePreview } from './BottlePreview';
-import { WATER_BOTTLE_HEIGHT, WATER_BOTTLE_RADIUS, WATER_BOTTLE_WIDTH } from './drawKidsBottle';
 import { COLORS, SERIF } from './theme';
 import { useSpin } from './useSpin';
 import { Bouncy } from './motion';
 import { BuyButton } from './BuyButton';
 import { Tumbler } from './Tumbler';
-import { ProductType } from './products';
 
 type Props = {
   active: boolean;
   onBack: () => void;
-  product: ProductType;
 };
 
-export function Studio({ active, onBack, product }: Props) {
-  const isBottle = product === 'bottle';
-  const catalogue = isBottle ? BOTTLE_DESIGNS : DESIGNS;
-  const previewWidth = isBottle ? WATER_BOTTLE_WIDTH : PREVIEW_WIDTH;
-  const previewHeight = isBottle ? WATER_BOTTLE_HEIGHT : BOTTLE_HEIGHT;
-  const radius = isBottle ? WATER_BOTTLE_RADIUS : RADIUS;
-  const [design, setDesign] = useState(catalogue[0]);
+export function Studio({ active, onBack }: Props) {
+  const [design, setDesign] = useState(DESIGNS[0]);
   // Keeps turning; pauses while the customer drags.
   const { angle, setAngle, hold } = useSpin(active);
   const art = useImage(design.art);
@@ -42,15 +33,13 @@ export function Studio({ active, onBack, product }: Props) {
 
 
   const { width, height } = useWindowDimensions();
-  const scale = Math.min((width - 40) / previewWidth, (height * 0.56) / previewHeight);
+  const scale = Math.min((width - 40) / PREVIEW_WIDTH, (height * 0.56) / BOTTLE_HEIGHT);
 
   const angleRef = useRef(angle);
   angleRef.current = angle;
   const startAngle = useRef(0);
   const scaleRef = useRef(scale);
   scaleRef.current = scale;
-  const radiusRef = useRef(radius);
-  radiusRef.current = radius;
   const drag = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
@@ -61,7 +50,7 @@ export function Studio({ active, onBack, product }: Props) {
       },
       onPanResponderRelease: () => hold(1500),
       onPanResponderTerminate: () => hold(1500),
-      onPanResponderMove: (_, g) => setAngle(startAngle.current - g.dx / (radiusRef.current * scaleRef.current)),
+      onPanResponderMove: (_, g) => setAngle(startAngle.current - g.dx / (RADIUS * scaleRef.current)),
     }),
   ).current;
 
@@ -81,23 +70,21 @@ export function Studio({ active, onBack, product }: Props) {
           <Text style={styles.backText}>← Products</Text>
         </Bouncy>
       </View>
-      <Text style={styles.title}>Choose a {product} design</Text>
+      <Text style={styles.title}>Choose a tumbler design</Text>
 
       <Animated.View
         {...drag.panHandlers}
         accessible
-        accessibilityLabel={`${product} preview, ${design.title} design. Drag sideways to turn.`}
-        style={{ width: previewWidth * scale, height: previewHeight * scale, alignSelf: 'center', transform: [{ scale: pop }] }}
+        accessibilityLabel={`Tumbler preview, ${design.title} design. Drag sideways to turn.`}
+        style={{ width: PREVIEW_WIDTH * scale, height: BOTTLE_HEIGHT * scale, alignSelf: 'center', transform: [{ scale: pop }] }}
       >
-        {isBottle
-          ? <BottlePreview label={label} angle={angle} height={previewHeight * scale} />
-          : <Tumbler label={label} angle={angle} height={previewHeight * scale} />}
+        <Tumbler label={label} angle={angle} height={BOTTLE_HEIGHT * scale} />
       </Animated.View>
-      <Text style={styles.hint}>Drag to turn the {product}</Text>
+      <Text style={styles.hint}>Drag to turn the tumbler</Text>
 
       <Text style={styles.heading}>Design · <Text style={styles.chosen}>{design.title}</Text></Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.designs}>
-        {catalogue.map((d) => (
+        {DESIGNS.map((d) => (
           <Bouncy
             key={d.id}
             onPress={() => {
@@ -115,7 +102,7 @@ export function Studio({ active, onBack, product }: Props) {
       </ScrollView>
 
       <BuyButton
-        order={{ designId: design.id, name: '', font: 'Original', product }}
+        order={{ designId: design.id, name: '', font: 'Original', product: 'tumbler' }}
         onNameConfirmed={() => {}}
       />
     </ScrollView>

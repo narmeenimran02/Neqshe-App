@@ -45,6 +45,20 @@ export const DESIGNS: Design[] = [
   { id: 'billy', title: 'Drive life', art: require('../assets/designs/billy.jpg') },
 ];
 
-export const BOTTLE_DESIGNS: Design[] = [
-  { id: 'kids-profile-02', title: 'Powerfully', art: require('../assets/designs/kids-profile-02.jpg') },
+export const STEEL_BOTTLE_DESIGNS: Design[] = [
+  { id: 'steel-bottle-luke', title: 'Luke', art: require('../assets/designs/luke.jpg') },
+  {
+    id: 'steel-bottle-adventures',
+    title: 'Say yes to new adventures',
+    art: require('../assets/designs/steel-bottle-adventures.jpg'),
+  },
+  {
+    id: 'steel-bottle-02',
+    title: 'Luke football',
+    art: require('../assets/designs/steel-bottle-02.jpg'),
+  },
+];
+
+export const SLIM_BOTTLE_DESIGNS: Design[] = [
+  { id: 'slim-bottle-khirred', title: 'Khirred', art: require('../assets/designs/khirred.jpg') },
 ];

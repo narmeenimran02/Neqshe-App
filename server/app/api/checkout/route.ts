@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
 
-const TUMBLER_DESIGN_IDS = new Set([
+const DESIGN_IDS = new Set([
   'beautiful-soul',
   'great-things',
   'not-perfect',
@@ -19,11 +19,12 @@ const TUMBLER_DESIGN_IDS = new Set([
   'adam-01',
   'billy',
 ]);
-const BOTTLE_DESIGN_IDS = new Set(['kids-profile-02']);
-const PRODUCTS = {
-  tumbler: { label: 'Personalised tumbler', unitAmount: 1800, designs: TUMBLER_DESIGN_IDS },
-  bottle: { label: 'Kids water bottle', unitAmount: 1500, designs: BOTTLE_DESIGN_IDS },
-} as const;
+const STEEL_BOTTLE_DESIGN_IDS = new Set([
+  'steel-bottle-luke',
+  'steel-bottle-adventures',
+  'steel-bottle-02',
+]);
+const SLIM_BOTTLE_DESIGN_IDS = new Set(['slim-bottle-khirred']);
 const FONTS = new Set([
   'Original',
   'Script',
@@ -37,6 +38,25 @@ const FONTS = new Set([
   'Royal',
   'Chunky',
 ]);
+const PRODUCT_CONFIG = {
+  tumbler: { name: 'Personalised tumbler', unitAmount: 1800 },
+  'steel-bottle': { name: 'Steel Bottle', unitAmount: 1500 },
+  'slim-bottle': { name: 'Slim Bottle', unitAmount: 1500 },
+} as const;
+
+function isProductType(value: unknown): value is keyof typeof PRODUCT_CONFIG {
+  return value === 'tumbler' || value === 'steel-bottle' || value === 'slim-bottle';
+}
+
+function isAllowedDesign(product: keyof typeof PRODUCT_CONFIG, designId: unknown): designId is string {
+  if (product === 'steel-bottle') {
+    return typeof designId === 'string' && STEEL_BOTTLE_DESIGN_IDS.has(designId);
+  }
+  if (product === 'slim-bottle') {
+    return typeof designId === 'string' && SLIM_BOTTLE_DESIGN_IDS.has(designId);
+  }
+  return typeof designId === 'string' && DESIGN_IDS.has(designId);
+}
 
 function getStripe() {
   const secretKey = process.env.STRIPE_SECRET_KEY;
@@ -54,10 +74,6 @@ function isReturnUrl(value: unknown): value is string {
   }
 }
 
-function isProductType(value: unknown): value is keyof typeof PRODUCTS {
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(PRODUCTS, value);
-}
-
 export async function POST(req: Request) {
   let body: unknown;
   try {
@@ -69,11 +85,10 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Invalid order' }, { status: 400 });
   }
 
-  const { designId, name, font, returnTo, product = 'tumbler' } = body as Record<string, unknown>;
+  const { designId, name, font, product, returnTo } = body as Record<string, unknown>;
   if (
     !isProductType(product) ||
-    typeof designId !== 'string' ||
-    !PRODUCTS[product].designs.has(designId) ||
+    !isAllowedDesign(product, designId) ||
     typeof name !== 'string' ||
     name.length > 16 ||
     typeof font !== 'string' ||
@@ -83,6 +98,7 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Invalid order' }, { status: 400 });
   }
 
+  const productConfig = PRODUCT_CONFIG[product];
   const siteUrl = process.env.SITE_URL;
   if (!siteUrl) throw new Error('SITE_URL is not configured.');
   const site = new URL(siteUrl);
@@ -92,7 +108,6 @@ export async function POST(req: Request) {
   const back = new URL('/api/checkout/return', site);
   back.searchParams.set('to', returnTo);
 
-  const selectedProduct = PRODUCTS[product];
   const order = { designId, name: name.trim(), font, product };
   const session = await getStripe().checkout.sessions.create({
     mode: 'payment',
@@ -100,10 +115,10 @@ export async function POST(req: Request) {
       quantity: 1,
       price_data: {
         currency: 'gbp',
-        unit_amount: selectedProduct.unitAmount,
+        unit_amount: productConfig.unitAmount,
         product_data: {
-          name: selectedProduct.label,
-          description: `Design: ${designId}, Name: ${order.name || 'none'}, Font: ${font}`,
+          name: productConfig.name,
+          description: `Design: ${order.designId}, Name: ${order.name || 'none'}`,
         },
       },
     }],
