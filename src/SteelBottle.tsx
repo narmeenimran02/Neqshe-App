@@ -19,7 +19,6 @@ import type { BottleProduct } from './products';
 
 const BOTTLE_OPTIONS: { product: BottleProduct; title: string }[] = [
   { product: 'steel-bottle', title: 'Steel Bottle' },
-  { product: 'slim-bottle', title: 'Slim Bottle' },
 ];
 
 export function BottleCatalog({
@@ -117,7 +116,7 @@ export function BottleStudio({
         <Text style={styles.hint}>Drag to turn the bottle</Text>
         <Text style={styles.designTitle}>Design · <Text style={styles.chosen}>{design.title}</Text></Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.designs}>
-          {STEEL_BOTTLE_DESIGNS.map((item) => (
+          {designs.map((item) => (
             <Bouncy
               key={item.id}
               onPress={() => {

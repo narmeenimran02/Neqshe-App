@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /** A slowly turning angle. hold() stops it, then it carries on after a short pause. */
-export function useSpin(active = true) {
+export function useSpin(active = true, direction: 1 | -1 = 1) {
   const [angle, setAngle] = useState(0);
   const [held, setHeld] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -21,14 +21,14 @@ export function useSpin(active = true) {
     const tick = (now: number) => {
       if (last !== undefined) {
         const elapsed = now - last;
-        setAngle((a) => a + elapsed * 0.0006);
+        setAngle((a) => a + elapsed * 0.0006 * direction);
       }
       last = now;
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [active, held]);
+  }, [active, direction, held]);
 
   return { angle, setAngle, hold };
 }

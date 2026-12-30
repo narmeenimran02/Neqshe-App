@@ -111,7 +111,9 @@ export function BuyButton({
           style={styles.backdrop}
         >
           <View style={styles.dialog} accessibilityViewIsModal>
-            <Text style={styles.title}>Enter your name for checkout</Text>
+            <Text style={styles.title}>
+              Enter the name you&apos;d like on the {PRODUCT_CONFIG[order.product].label.toLowerCase()}
+            </Text>
             <Text style={styles.message}>Add the name for your order and continue to checkout.</Text>
             <TextInput
               accessibilityLabel="Name for your order"

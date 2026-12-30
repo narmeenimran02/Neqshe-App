@@ -20,7 +20,7 @@ type Props = {
 export function Studio({ active, onBack }: Props) {
   const [design, setDesign] = useState(DESIGNS[0]);
   // Keeps turning; pauses while the customer drags.
-  const { angle, setAngle, hold } = useSpin(active);
+  const { angle, setAngle, hold } = useSpin(active, -1);
   const art = useImage(design.art);
 
   // The tumbler gives a small bounce when its design or lettering changes.

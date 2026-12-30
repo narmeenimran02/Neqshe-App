@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "neqshe-app",
-    "slug": "neqshe-app",
+    "name": "NeqShe",
+    "slug": "NeqShe",
     "version": "1.0.0",
     "scheme": "neqshe",
     "orientation": "portrait",
@@ -17,7 +17,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.narmeenimran.NeqShe"
     },
     "web": {
       "favicon": "./assets/favicon.png"

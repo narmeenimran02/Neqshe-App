@@ -1,29 +1,31 @@
 import Stripe from 'stripe';
 
-const DESIGN_IDS = new Set([
-  'beautiful-soul',
-  'great-things',
-  'not-perfect',
-  'teaching',
-  'stronger-storm',
-  'luke',
-  'christine',
-  'carrie',
-  'alice-kindness',
-  'alice-positive',
-  'rebecca',
-  'nichelle',
-  'margaret',
-  'khirred',
-  'pauline',
-  'adam-01',
-  'billy',
-]);
-const STEEL_BOTTLE_DESIGN_IDS = new Set([
-  'steel-bottle-luke',
-  'steel-bottle-adventures',
-  'steel-bottle-02',
-]);
+const TUMBLER_DESIGN_NAMES: Record<string, string> = {
+  'beautiful-soul': 'Beautiful Soul Tartan Plaid',
+  'great-things': 'Sage and Sunshine Motivational',
+  'not-perfect': 'Sweetheart Diamond',
+  teaching: 'Heart Confetti',
+  'stronger-storm': 'Purple Fierce & Graceful',
+  luke: 'Dynamic Football Player',
+  christine: 'Pastel Heart Teacher',
+  carrie: 'Strong Woman - You Are Beautiful Collection',
+  'alice-kindness': 'Kindness Heart Vine',
+  'alice-positive': 'Blush and Ivory Botanical',
+  rebecca: 'Purple Ombre Diamond',
+  nichelle: 'Gold Sparkle Dandelion',
+  margaret: 'Retro Geometric Name',
+  khirred: 'Golden Forest “Remember That”',
+  pauline: 'Bloom with confidence',
+  'adam-01': 'Adventure awaits',
+  billy: 'Sports Car "Road of Life"',
+};
+const DESIGN_IDS = new Set(Object.keys(TUMBLER_DESIGN_NAMES));
+const STEEL_BOTTLE_DESIGN_NAMES: Record<string, string> = {
+  'steel-bottle-luke': 'Luke',
+  'steel-bottle-adventures': 'Say yes to new adventures',
+  'steel-bottle-02': 'Luke football',
+};
+const STEEL_BOTTLE_DESIGN_IDS = new Set(Object.keys(STEEL_BOTTLE_DESIGN_NAMES));
 const SLIM_BOTTLE_DESIGN_IDS = new Set(['slim-bottle-khirred']);
 const FONTS = new Set([
   'Original',
@@ -40,7 +42,7 @@ const FONTS = new Set([
 ]);
 const PRODUCT_CONFIG = {
   tumbler: { name: 'Personalised tumbler', unitAmount: 1800 },
-  'steel-bottle': { name: 'Steel Bottle', unitAmount: 1500 },
+  'steel-bottle': { name: 'Steel Bottle', unitAmount: 1000 },
   'slim-bottle': { name: 'Slim Bottle', unitAmount: 1500 },
 } as const;
 
@@ -108,7 +110,12 @@ export async function POST(req: Request) {
   const back = new URL('/api/checkout/return', site);
   back.searchParams.set('to', returnTo);
 
-  const order = { designId, name: name.trim(), font, product };
+  const designName = product === 'tumbler'
+    ? TUMBLER_DESIGN_NAMES[designId]
+    : product === 'steel-bottle'
+      ? STEEL_BOTTLE_DESIGN_NAMES[designId]
+      : designId;
+  const order = { designId, designName, name: name.trim(), font, product };
   const session = await getStripe().checkout.sessions.create({
     mode: 'payment',
     line_items: [{
@@ -117,8 +124,8 @@ export async function POST(req: Request) {
         currency: 'gbp',
         unit_amount: productConfig.unitAmount,
         product_data: {
-          name: productConfig.name,
-          description: `Design: ${order.designId}, Name: ${order.name || 'none'}`,
+          name: product === 'slim-bottle' ? productConfig.name : `${productConfig.name} - ${designName}`,
+          description: `Design: ${designName} (${order.designId}), Name: ${order.name || 'none'}`,
         },
       },
     }],
